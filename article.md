@@ -4,7 +4,7 @@ Most companies that use CDC to move data into a warehouse for analysis don't nee
 
 Let's assume a scenario of a company that needs a replica of their Postgres data for analysis. For their data engineer it means setting up Kafka + Debezium on an always on machine and streaming the changes to destination, say in this case MSSQL. But if their usecase is not one that needs data to be updated every second, they can do it periodically in batches using dltHub.
 
-TL;DR: I set up Postgres CDC to MSSQL using dltHub. Then compared three setups: Python, Arrow, and Arrow + ADBC as backends. The data is derived from TPC-C: a first load of 1.5M rows, then 335k changes (inserts, updates and deletes). The Arrow + ADBC is about 10x faster on the first load and about 8x faster on the changes.
+TL;DR: I set up Postgres CDC to MSSQL using dltHub. Then compared three setups: Python, Arrow, and Arrow + ADBC as backends. The data is derived from TPC-C: a first load of 1.5M rows, then 335k changes (inserts, updates and deletes). Arrow + ADBC is about 11× faster than Arrow + INSERT on the first load and 7.5× faster on the changes.
 
 ## CDC pipeline setup
 
