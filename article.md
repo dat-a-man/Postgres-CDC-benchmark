@@ -1,27 +1,27 @@
-# Postgres CDC to MSSQL using dltHub
+# Postgres CDC to SQL Server using dltHub
 
 Most companies that use CDC to move data into a warehouse for analysis don't need it in real time. They need it on time.
 
-Let's assume a scenario of a company that needs a replica of their Postgres data for analysis. For their data engineer it means setting up Kafka + Debezium on an always on machine and streaming the changes to destination, say in this case MSSQL. But if their usecase is not one that needs data to be updated every second, they can do it periodically in batches using dltHub.
+Let's assume a scenario of a company that needs a replica of their Postgres data for analysis. For their data engineer it means setting up Kafka + Debezium on an always-on machine and streaming the changes to the destination, in this case SQL Server. But if their use case is not one that needs data to be updated every second, they can do it periodically in batches using dltHub.
 
-TL;DR: I set up Postgres CDC to MSSQL using dltHub. Then compared three setups: Python, Arrow, and Arrow + ADBC as backends. The data is derived from TPC-C: a first load of 1.5M rows, then 335k changes (inserts, updates and deletes). Arrow + ADBC is about 11× faster than Arrow + INSERT on the first load and 7.5× faster on the changes.
+TL;DR: I set up Postgres CDC to SQL Server using dltHub, then compared three setups: Python + INSERT, Arrow + INSERT, and Arrow + ADBC. The data is derived from TPC-C: a first load of 1.5M rows, then 335k changes (inserts, updates and deletes). Arrow + ADBC is about 11× faster than Arrow + INSERT on the first load and 7.5× faster on the changes.
 
 ## CDC pipeline setup
 
 - Source: Postgres 17
 (With logical decoding, and a user with REPLICATION role.)
 
-- Destination: MSSQL 2022
+- Destination: SQL Server 2022
 
 Both hosted on Cloud SQL, 4 vCPU and 16 GB, in EU region.
 
-Next the CDC pipeline was setup using dltHub AI harness:
+Next, I set up the CDC pipeline using the dltHub AI harness:
 
 ```prompt
 Create a pipeline to replicate Postgres tables to SQL Server, then load the inserts, updates and deletes every hour.
 ```
 
-That was quite fast and easy. Once that is done, I set up the Postgres and MSSQL credentials, and then deploy it to dltHub using:
+That was quite fast and easy. Once that is done, I set up the Postgres and SQL Server credentials, and then deployed it to dltHub using:
 
 ```prompt
 Deploy the pipeline to dltHub. Run it on a medium instance with static egress IPs.
@@ -29,7 +29,7 @@ Deploy the pipeline to dltHub. Run it on a medium instance with static egress IP
 Note: Static egress IPs are needed here because Cloud SQL only accepts connections from known addresses.
 
 
-The pipeline created uses dlt's `pg_replication` source. The first run calls `init_replication`, which creates slot, publication and snapshot of the table at slot's position. Later runs call `replication_resource`, which reads the WAL from the slot and merges the changes into SQL Server. The changes are merged by primary key.
+The pipeline created uses dlt's `pg_replication` source. The first run calls `init_replication`, which creates a replication slot, a publication, and a snapshot of the tables at the slot's position. Later runs call `replication_resource`, which reads the WAL from the slot and merges the changes into SQL Server. The changes are merged by primary key.
 
 ### The benchmark
 
@@ -70,7 +70,7 @@ Details:
 | B: Arrow + INSERT | Changes | 9 s | 7 s | 194 s | 210 s |
 | C: Arrow + ADBC | Changes | 12 s | <1 s | 14 s | 28 s |
 
-With INSERT statements, about 90% of every run is the load, so the faster Arrow reader does not affect much the total. ADBC shrinks the load itself: from 561 s to 44 s on the first load and from 194 s to 14 s on the changes.
+With INSERT statements, about 90% of every run is the load. Arrow halves the first load (1,206 s → 602 s) but saves little on the changes (244 s → 210 s). ADBC shrinks the load itself: from 561 s to 44 s on the first load and from 194 s to 14 s on the changes.
 
 In total, Arrow + ADBC is about 11× faster than Arrow + INSERT on the first load and 7.5× on the changes. That makes Arrow + ADBC the fastest.
 
