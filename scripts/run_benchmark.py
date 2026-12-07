@@ -11,7 +11,7 @@ until it ends and fetches its log. No data passes through this machine.
 Output in results/<run_tag>/:
 - logs/<nn>_<run>_<step>.log  the full log of every job run
 - results.jsonl                one line per CDC job run (BENCHMARK and VERIFY)
-- summary.md                   medians and ranges per setup and phase
+- summary.md                   medians per setup and phase
 
 Run from the workspace root:
     uv run python scripts/run_benchmark.py                # all nine runs
@@ -103,15 +103,15 @@ def summarize(rows: List[Dict[str, Any]]) -> str:
         b = r["BENCHMARK"]
         groups.setdefault((b["setup"], b["setup_label"], b["phase"]), []).append(b)
     lines = [
-        "| Setup | Phase | Runs | Rows | Median wall (s) | Range (s) | Median rows/s | Extract / normalize / load (median s) | Load formats |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| Setup | Phase | Runs | Rows | Median time (s) | Median rows/s | Extract / normalize / load (median s) | Load formats |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for (setup, label, phase), bs in sorted(groups.items(), key=lambda kv: (kv[0][2] != "snapshot", kv[0][0])):
         walls = [b["wall_s"] for b in bs]
         med = lambda k: statistics.median(b["stages_s"].get(k, 0) for b in bs)  # noqa: E731
         lines.append(
             f"| {setup.upper()}: {label} | {phase} | {len(bs)} | {bs[0]['rows']:,} | {statistics.median(walls):.1f} "
-            f"| {min(walls):.1f}–{max(walls):.1f} | {statistics.median(b['rows_per_s'] for b in bs):,.0f} "
+            f"| {statistics.median(b['rows_per_s'] for b in bs):,.0f} "
             f"| {med('extract'):.1f} / {med('normalize'):.1f} / {med('load'):.1f} "
             f"| {', '.join(sorted({f for b in bs for f in b['load_file_formats']}))} |"
         )
