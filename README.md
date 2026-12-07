@@ -145,5 +145,4 @@ You need:
 
 ## License
 
-Apache 2.0, see [LICENSE](LICENSE). `pg_replication/` comes from dlt's
-[verified sources](https://github.com/dlt-hub/verified-sources), also Apache 2.0.
+Apache 2.0
