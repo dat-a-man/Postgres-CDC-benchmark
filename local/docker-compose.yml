@@ -1,0 +1,22 @@
+# Local Postgres 17 + SQL Server 2022 for trying pg_replication edge cases.
+# Local-only credentials. Start: docker compose up -d  Stop and wipe: docker compose down -v
+services:
+  postgres:
+    image: postgres:17
+    container_name: cdc-pg
+    environment:
+      POSTGRES_USER: loader
+      POSTGRES_PASSWORD: loader
+      POSTGRES_DB: cdc_src
+    command: ["postgres", "-c", "wal_level=logical", "-c", "max_replication_slots=10", "-c", "max_wal_senders=10"]
+    ports: ["5432:5432"]
+
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    container_name: cdc-mssql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Local_Test_Pass1"
+      MSSQL_PID: Developer
+    ports: ["1433:1433"]

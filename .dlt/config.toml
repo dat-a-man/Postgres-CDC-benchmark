@@ -1,0 +1,31 @@
+# put your configuration values here
+
+[runtime]
+log_level="WARNING"  # the system log level of dlt
+# use the dlthub_telemetry setting to enable/disable anonymous usage data reporting, see https://dlthub.com/docs/reference/telemetry
+dlthub_telemetry = true
+# workspace_id and organization_id of your dltHub workspace go in secrets.toml
+
+[normalize.parquet_normalizer]
+# emit _dlt_load_id for arrow/parquet data
+add_dlt_load_id = true
+
+[workspace.settings]
+name = "cdc-benchmark"
+
+# Source tables for every job. go-tpc creates the TPC-C tables in `public`; `history` is left out
+# because it has no primary key. Override both for a small smoke test.
+[tpcc]
+warehouses = 3     # benchmark size (~1.5M rows without `history`)
+threads = 24       # go-tpc clients; TPC-C allows up to 10 per warehouse
+run_count = 20000  # transactions recorded once (~330k row changes)
+
+# Where the recorded workload lives: gs://<bucket>/<prefix>/{start.sql.gz, changes.sql.gz, receipt.json}
+[bench]
+bucket = "<your-bucket>"  # set the real name in secrets.toml or here
+prefix = "tpcc_3wh_20k"
+run_tag = "v2"     # pipeline / SQL Server schema names: cdc_<run_tag>_<setup><repeat>
+
+[cdc_bench]
+schema_name = "public"
+table_names = ["warehouse", "district", "customer", "stock", "item", "orders", "order_line", "new_order"]
