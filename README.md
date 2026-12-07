@@ -11,7 +11,7 @@ This benchmark compares three ways to replicate Postgres changes into SQL Server
 
 Everything else is the same in all three setups.
 
-The data is derived from TPC-C. It is not an audited TPC-C result.
+The data is derived from TPC-C.
 
 Read the full write-up in [article.md](article.md).
 

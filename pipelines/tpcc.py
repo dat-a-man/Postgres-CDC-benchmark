@@ -1,6 +1,6 @@
 """TPC-C workload jobs: load the starting data and generate traffic in Postgres with go-tpc.
 
-The workload is derived from TPC-C (it is not an audited TPC-C result). go-tpc is downloaded from
+The workload is derived from TPC-C. go-tpc is downloaded from
 its GitHub release at a pinned version and checked against the release checksums.
 
 Settings in `[tpcc]` of config.toml:
