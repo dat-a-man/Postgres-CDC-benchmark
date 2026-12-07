@@ -72,7 +72,7 @@ Details:
 
 With INSERT statements, about 90% of every run is the load, so the faster Arrow reader does not affect much the total. ADBC shrinks the load itself: from 561 s to 44 s on the first load and from 194 s to 14 s on the changes.
 
-In total, Arrow + ADBC is about 11× faster than Arrow + INSERT on the first load and 7.5× on the changes. That makes Arrow + ADBC as the fastest.
+In total, Arrow + ADBC is about 11× faster than Arrow + INSERT on the first load and 7.5× on the changes. That makes Arrow + ADBC the fastest.
 
 ### Running the pipeline in production
 
