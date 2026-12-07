@@ -72,7 +72,6 @@ You need:
 - SQL Server
 - A GCS bucket and a service account that can write to it
 - A dltHub workspace
-- [uv](https://docs.astral.sh/uv/)
 
 1. Add your credentials to `.dlt/secrets.toml`:
 
